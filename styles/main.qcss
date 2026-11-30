@@ -1,12 +1,52 @@
 /*
 for top-level container
 */
-QMainWindow {
-    background-color: #414042;
+
+/* Control Menu styling elements*/
+QWidget#ControlMenu {
+    background-color: grey;
 }
 
-QMainWindow QWidget QWidget {
-    background-color: #3D3D3D;
+QWidget#ControlMenu QWidget#TitleBar {
+    background-color: controlMenuBg;
+    border-radius: 2.5px;
+}
+
+QWidget#ControlMenu QWidget#TitleBar > #box {
+    background-color: titleBar_boxColor;
+    border-radius: 2.5px;
+}
+
+QWidget#ControlMenu QWidget#TitleBar > #box > #text {
+    background: transparent;
+    color: titleBar_textColor;
+    font: 14px "HYWenHei-85W";
+}
+
+QWidget#ControlMenu QWidget#ControlButtons {
+    background-color: #302e2f;
+    border-radius: 5px;
+}
+
+QWidget#ControlMenu QWidget#ControlButtons > QWidget#DragWidget {
+    background-color: red;
+    color: red;
+}
+
+QWidget#ControlMenu QWidget#ControlButtons > QWidget#DragWidget > QSvgWidget {
+    background-color: #3b3b3c;
+    border-radius: 2.5px;
+}
+
+QWidget#ControlMenu QWidget#ControlButtons > QPushButton {
+    background-color: #414042;
+    border: transparent;
+    border-radius: 2.5px;
+}
+
+/* Main Menu styling elements*/
+QMainWindow QWidget#TopFrame QWidget#MainMenu {
+    background-color: mainMenuBg;/* #3D3D3D;*/
     border: 1px transparent;
     border-radius: 3.305px;
 }
@@ -14,31 +54,34 @@ QMainWindow QWidget QWidget {
 /*
 for inputs
 */
-
-QWidget#InputDirectory {
-    background-color: #444545;
+QWidget#MainMenu > QWidget#InputDirectory {
+    background-color: inputBg;
+    border: transparent;
+    border-radius: 5px;
     color: white;
     font: 16px "Times New Roman";
 }
 
-QWidget#InputDirectory > QLabel {
+QWidget#MainMenu > QWidget#InputDirectory > #topLabel {
     background: transparent;
-    color: #545554;
+    color: input_placeholderColor;
     font: 16px "HYWenHei-85W"
 }
 
 /*
 for status
 */
-QWidget#statusContainer {
-    background-color: #444545;
+QWidget#MainMenu QWidget#MiddleContainer QWidget#StatusContainer {
+    background-color: statusBg;
+    border-radius: 5px;
 }
 
-QWidget#statusContainer > #statusBox {
+QWidget#MainMenu QWidget#MiddleContainer QWidget#StatusContainer > #statusBox {
     background-color: red;
+    border-radius: 1.5px;
 }
 
-QWidget#statusContainer > QLabel {
+QWidget#MainMenu QWidget#MiddleContainer QWidget#StatusContainer > QLabel {
     background-color: transparent;
     font: 12px "HYWenHei-85W";
     color: #545554;

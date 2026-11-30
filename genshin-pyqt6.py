@@ -1,8 +1,10 @@
-import ui
 import os
 import subprocess
 import json
+import uifunctions
+from ui import UI
 from utils import CustomPrints
+from utils import CustomJsonParser
 from time import sleep
 
 class Status:
@@ -14,62 +16,49 @@ class Status:
     genshin_inst: str | None = None
     runningProcessesList: list[str] | None = None
     is_running: bool = False
-    delay_genshin_detection: int = 5
     changedFileLocation: bool = False
 
     @staticmethod
-    def detect_genshin_process() -> bool:
-        cmd: subprocess.CompletedProcess = subprocess.run(["tasklist"], capture_output=True)
-        runningProcessesList = cmd.stdout.decode().split("\n")
-
-        for i in runningProcessesList:
-            if "Genshin" in i:
-                Status.genshin_inst = i
+    def detect_process(proc: str) -> bool:
+        appList = subprocess.Popen(["tasklist", "/fi", f"IMAGENAME eq {proc}"], stdout=subprocess.PIPE, text=True)
+        for l in appList.stdout:
+            if proc in l:
                 return True
-        
         return False
+    
+def Status_loop() -> None:
+    if Status.detect_process("3DMigoto Loader.exe"):
+        CustomInterface.toggleStatus(CustomInterface.mgtStatus, 1)
+    else:
+        CustomInterface.toggleStatus(CustomInterface.mgtStatus, 0)
 
-    @staticmethod
-    def genshin_running_while_loop() -> None:
-        while Status.detect_genshin_process():
-            sleep(Status.delay_genshin_detection)
-        Status.is_running = False
+    if Status.detect_process("fps.exe"):
+        CustomInterface.toggleStatus(CustomInterface.fpsurStatus, 1)
+    else:
+        CustomInterface.toggleStatus(CustomInterface.fpsurStatus, 0)
 
-def runButton_handler(mgt: EntryModified, fpsUnlkr: EntryModified) -> None:
-    """ Function for button handler, specifically runButton """
-    if (not Status.is_running and 
-        os.path.exists(mgt.get()) and mgt.get().endswith(".exe") and
-        os.path.exists(fpsUnlkr.get()) and fpsUnlkr.get().endswith(".exe")):
+    if Status.detect_process("GenshinImpact.exe"):
+        CustomInterface.toggleStatus(CustomInterface.genshinStatus, 1)
+    else:
+        CustomInterface.toggleStatus(CustomInterface.genshinStatus, 0)
+
+uifunctions.Status_loop = Status_loop
+
+def runButton_handler(str1: str, str2: str) -> None:
+    SavedFile.curMigotoDir = str1
+    SavedFile.curFpsUrDir = str2
+
+    if (
+        not Status.is_running and
+        os.path.exists(SavedFile.curMigotoDir) and SavedFile.curMigotoDir.endswith(".exe") and
+        os.path.exists(SavedFile.curFpsUrDir) and SavedFile.curFpsUrDir.endswith(".exe")
+    ):
         Status.is_running = True
-        Status.mgt_inst = subprocess.Popen([mgt.get()])
-        Status.fpsUnlk_inst = subprocess.Popen([fpsUnlkr.get()])
+        Status.mgt_inst = subprocess.Popen([SavedFile.curMigotoDir])
+        Status.fpsUnlk_inst = subprocess.Popen([SavedFile.curFpsUrDir])
 
-    save_file_location(mgt, fpsUnlkr)
-
-def save_file_location(mgt: EntryModified, fpsUnlkr: EntryModified) -> None:
-    """
-        Writes the inputted file locations from in1 and in2(EntryModified objects).
-        It doesn't write if either objects aren't changed(their text content)
-    """
-    if mgt.previousText != mgt.get() or fpsUnlkr.previousText != fpsUnlkr.get():
-        x = json.dumps({
-            "3DMigoto File Location": mgt.get(),
-            "Fps Unlocker File Location": fpsUnlkr.get()
-        }, indent=4)
-        with open("settings.json", "w") as f:
-            f.write(x)
-
-def initialize_save_file_location(mgt: EntryModified, fpsUnlkr: EntryModified) -> None:
-    """ If the file exists, initialize the saved file, a file called "settings.json" """
-    x: dict[str, str] = {}
-    with open("settings.json", "r") as f:
-        x = json.loads(f.read())
-
-    if os.path.exists(os.path.join(os.getcwd(), "settings.json")):
-        if x.get("3DMigoto File Location") != None:
-            mgt.insert(0, x.get("3DMigoto File Location", ""))
-        if x.get("Fps Unlocker File Location") != None:
-            fpsUnlkr.insert(0, x.get("Fps Unlocker File Location", ""))
+    SavedFile.write()
+uifunctions.Status_runButton_handler = runButton_handler
 
 def exit_handler() -> None:
     consolePrint("Closing")
@@ -86,10 +75,17 @@ def exit_handler() -> None:
 
     root.destroy()
 
+def load_saved_inputs(interface: UI, save: CustomJsonParser) -> None:
+    save.read()
+    interface.inputOne.editableText = save.savedMigotoDir
+    interface.inputTwo.editableText = save.savedFpsUrDir
 
-CustomInterface = ui.UI()
+
+CustomInterface: UI = UI()
+SavedFile: CustomJsonParser = CustomJsonParser("settings.json")
+load_saved_inputs(CustomInterface, SavedFile)
+
+uifunctions.in1 = CustomInterface.inputOne
+uifunctions.in2 = CustomInterface.inputTwo
+
 CustomInterface.exec()
-
-#initialize_save_file_location(in1, in2)
-
-
