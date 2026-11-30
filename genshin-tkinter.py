@@ -7,6 +7,7 @@ import os
 import adminperms
 
 #adminperms.request_admin_privileges()
+#banana
 
 # Debugging
 def printInfo(inputs: list[Entry]) -> None:
