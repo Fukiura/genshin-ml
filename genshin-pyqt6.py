@@ -57,6 +57,11 @@ def runButton_handler(str1: str, str2: str) -> None:
         Status.mgt_inst = subprocess.Popen([SavedFile.curMigotoDir])
         Status.fpsUnlk_inst = subprocess.Popen([SavedFile.curFpsUrDir])
 
+        CustomPrints.consolePrint("Running!")
+
+    else:
+        CustomPrints.consolePrint("Running failed.")
+
     SavedFile.write()
 uifunctions.Status_runButton_handler = runButton_handler
 
@@ -87,5 +92,9 @@ load_saved_inputs(CustomInterface, SavedFile)
 
 uifunctions.in1 = CustomInterface.inputOne
 uifunctions.in2 = CustomInterface.inputTwo
+
+uifunctions.debugConsole = CustomInterface.consoleLog
+CustomPrints.consolePrint("Loading ...")
+CustomPrints.consolePrint("Successfully loaded everything!")
 
 CustomInterface.exec()

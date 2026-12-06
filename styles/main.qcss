@@ -90,11 +90,7 @@ QWidget#MainMenu QWidget#MiddleContainer QWidget#StatusContainer > QLabel {
 /*
 for debug console
 */
-QWidget#debugLog {
+QWidget#debugConsole > QLabel#debugContent {
     background-color: black;
-}
-
-QWidget#debugLog > QLabel {
-    background: transparent;
     font: 10px "Times New Roman";
 }

@@ -1,5 +1,6 @@
 import os
-import FCSSParser
+from typing import Any, Self
+from utils import CustomCSSParser
 from PyQt6.QtCore import (
     Qt, QPropertyAnimation, QTimer,
     QEvent,
@@ -24,13 +25,13 @@ assetsFolder = "assets/"
 '''
 CSS variables applied over main.qcss
 '''
-controlMenuBg: FCSSParser.Var[str] = FCSSParser.Var("controlMenuBg", "#302E2F")
-controlMenu_titleBar_boxColor: FCSSParser.Var[str] = FCSSParser.Var("titleBar_boxColor", "#414042")
-controlMenu_titleBar_textColor: FCSSParser.Var[str] = FCSSParser.Var("titleBar_textColor", "#4d4d4d")
-mainMenuBg: FCSSParser.Var[str] = FCSSParser.Var("mainMenuBg", "#3D3D3D")
-inputBg: FCSSParser.Var[str] = FCSSParser.Var("inputBg", "#444545")
-input_placeholderColor: FCSSParser.Var[str] = FCSSParser.Var("input_placeholderColor", "#545554")
-statusBg: FCSSParser.Var[str] = FCSSParser.Var("statusBg", "#444545")
+controlMenuBg: CustomCSSParser.Var[str] = CustomCSSParser.Var("controlMenuBg", "#302E2F")
+controlMenu_titleBar_boxColor: CustomCSSParser.Var[str] = CustomCSSParser.Var("titleBar_boxColor", "#414042")
+controlMenu_titleBar_textColor: CustomCSSParser.Var[str] = CustomCSSParser.Var("titleBar_textColor", "#4d4d4d")
+mainMenuBg: CustomCSSParser.Var[str] = CustomCSSParser.Var("mainMenuBg", "#3D3D3D")
+inputBg: CustomCSSParser.Var[str] = CustomCSSParser.Var("inputBg", "#444545")
+input_placeholderColor: CustomCSSParser.Var[str] = CustomCSSParser.Var("input_placeholderColor", "#545554")
+statusBg: CustomCSSParser.Var[str] = CustomCSSParser.Var("statusBg", "#444545")
 globalMargin: QMargins = QMargins(0, 0, 0, 0)
 
 '''
@@ -65,7 +66,7 @@ class UI:
         UI._staticApp = self.__app
 
         with open("styles/main.qcss") as style:
-            self.__app.setStyleSheet(FCSSParser.StyleSheet.replaceVars(style.read()))
+            self.__app.setStyleSheet(CustomCSSParser.replaceVars(style.read()))
 
         QFontDatabase.addApplicationFont("assets/fonts/zhcn.ttf")
 
@@ -81,7 +82,7 @@ class UI:
 
         self.inputOne: CustomLineEdit = self.__frame.input_LineEditOne
         self.inputTwo: CustomLineEdit = self.__frame.input_LineEditTwo
-        self.consoleLog: CustomLabel = self.__frame.debugConsole_text
+        self.consoleLog: DebugConsoleWidget = self.__frame.debugConsole
         self.launchButton: QSvgPlayButton = self.__frame.play_button
         self.genshinStatus: QWidget = self.__frame.status_conditionOne_box
         self.fpsurStatus: QWidget = self.__frame.status_conditionTwo_box
@@ -268,6 +269,29 @@ class ControlMenu(QWidget):
         self.self_layout.addWidget(self.titleBar_container, alignment=(Qt.AlignmentFlag.AlignBottom | Qt.AlignmentFlag.AlignLeft))
         self.self_layout.addWidget(self.control_buttons_container, alignment=(Qt.AlignmentFlag.AlignRight))
 
+class DebugConsoleWidget(QWidget):
+    def __init__(self, /, parent: QWidget | None = None):
+        super().__init__(parent)
+
+        self.setObjectName("debugConsole")
+
+        self.debugConsole_container: QWidget = QWidget()
+        self.containerLayout: QVBoxLayout = QVBoxLayout(self)
+        self.containerLayout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.containerLayout.setContentsMargins(0, 15, 0, 0)
+        self.containerLayout.setSpacing(0)
+
+        self.logTitle: QLabel = QLabel("debug console")
+        self.logContent: CustomLabel = CustomLabel("out1\nout2")
+        self.logContent.setObjectName("debugContent")
+        self.logContent.setFixedSize(debugConsoleSize)
+        self.logContent.setContentsMargins(globalMargin)
+        self.logContent.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
+        
+        self.containerLayout.addWidget(self.logTitle, alignment=Qt.AlignmentFlag.AlignHCenter)
+        self.containerLayout.addWidget(self.logContent)
+        
+
 class QCustomMainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -341,26 +365,12 @@ class QCustomMainWindow(QMainWindow):
         self.middleContainerLayout.addWidget(self.play_button)
         self.middleContainerLayout.addWidget(self.status_container)
 
-        self.debugConsole_container: QWidget = QWidget()
-        self.debugConsole_containerLayout: QVBoxLayout = QVBoxLayout(self.debugConsole_container)
-        self.debugConsole_containerLayout.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.debugConsole_containerLayout.setContentsMargins(0, 15, 0, 0)
-        self.debugConsole_containerLayout.setSpacing(0)
-
-        self.debugConsole_logLabel: QLabel = QLabel("debug console")
-        self.debugConsole_logLabel.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-        self.debugConsole_log: QWidget = QWidget()
-        self.debugConsole_log.setObjectName("debugLog")
-        self.debugConsole_log.setFixedSize(debugConsoleSize)
-        self.debugConsole_text: CustomLabel = CustomLabel("output newline one\noutput newline two", self.debugConsole_log)
-        
-        self.debugConsole_containerLayout.addWidget(self.debugConsole_logLabel)
-        self.debugConsole_containerLayout.addWidget(self.debugConsole_log)
+        self.debugConsole: DebugConsoleWidget = DebugConsoleWidget()
 
         self.main_frameLayout.addWidget(self.input_LineEditOne)
         self.main_frameLayout.addWidget(self.input_LineEditTwo)
         self.main_frameLayout.addWidget(self.middleContainer)
-        self.main_frameLayout.addWidget(self.debugConsole_container)
+        self.main_frameLayout.addWidget(self.debugConsole)
 
         self.setCentralWidget(self.top_container)
 
