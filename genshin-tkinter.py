@@ -4,10 +4,6 @@ from time import sleep
 import json
 import subprocess
 import os
-import adminperms
-
-#adminperms.request_admin_privileges()
-#banana
 
 # Debugging
 def printInfo(inputs: list[Entry]) -> None:
